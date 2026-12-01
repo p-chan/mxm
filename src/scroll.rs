@@ -20,6 +20,8 @@ const THUMB_IDLE_TICKS: u32 = 7;
 /// Swipe gesture value added per unit of thumb wheel rotation, and kept per tick
 const SWIPE_PER_UNIT: f64 = 5.0 / 3.0;
 const SWIPE_DECAY: f64 = 0.7;
+/// Shift in the modifier flags of an event (`kCGEventFlagMaskShift`)
+const FLAG_SHIFT: u64 = 0x0002_0000;
 
 /// Software scrolling settings of the main wheel
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -423,6 +425,16 @@ pub struct Posted {
     pub fixed: i32,
 }
 
+impl Posted {
+    fn reversed(self) -> Self {
+        Self {
+            pixels: -self.pixels,
+            lines: -self.lines,
+            fixed: -self.fixed,
+        }
+    }
+}
+
 /// Turns the movement of one axis into event values, carrying fractions of a pixel forward
 #[derive(Debug, Default)]
 struct Injector {
@@ -532,10 +544,16 @@ impl Animator {
     }
 
     // Posted events scroll opposite to the reported movement, as with Options+; the direction is
-    // set on the device (`invert`)
+    // set on the device (`invert`). While Shift is held, the main wheel scrolls horizontally and
+    // reversed, as with Options+ (macOS does this itself only for line scroll events, not for the
+    // continuous ones posted here)
     fn post_vertical(&mut self, m: Motion) {
         if let Some(p) = self.vertical.push(-m.pixels, m.inches, m.begin) {
-            platform::post_scroll(p, Posted::default(), Phase::None);
+            if platform::modifier_flags() & FLAG_SHIFT != 0 {
+                platform::post_scroll(Posted::default(), p.reversed(), Phase::None);
+            } else {
+                platform::post_scroll(p, Posted::default(), Phase::None);
+            }
         }
     }
 
@@ -618,6 +636,7 @@ mod platform {
     const GESTURE_VALUE_DOUBLES: [u32; 4] = [113, 114, 116, 118];
     const GESTURE_VALUE_FLOATS: [u32; 3] = [115, 117, 164];
     const GESTURE_FLAGS: u64 = 0x100;
+    const HID_SYSTEM_STATE: i32 = 1;
 
     #[link(name = "CoreGraphics", kind = "framework")]
     unsafe extern "C" {
@@ -636,6 +655,7 @@ mod platform {
         fn CGEventGetFlags(event: CFTypeRef) -> u64;
         fn CGEventSetFlags(event: CFTypeRef, flags: u64);
         fn CGEventPost(tap: u32, event: CFTypeRef);
+        fn CGEventSourceFlagsState(state: i32) -> u64;
         fn CGRequestPostEventAccess() -> bool;
         fn CGMainDisplayID() -> u32;
         fn CGDisplayIsAsleep(display: u32) -> u32;
@@ -657,7 +677,8 @@ mod platform {
         static kCFRunLoopDefaultMode: CFTypeRef;
     }
 
-    /// Posts a continuous (pixel) scroll at the pointer. Positive: content moves down / right
+    /// Posts a continuous (pixel) scroll at the pointer. Positive: content moves down / right.
+    /// The system adds the modifier keys held down to its flags
     pub fn post_scroll(vertical: Posted, horizontal: Posted, phase: Phase) {
         unsafe {
             let e = CGEventCreateScrollWheelEvent2(
@@ -744,6 +765,11 @@ mod platform {
         }
     }
 
+    /// Modifier keys held down now
+    pub fn modifier_flags() -> u64 {
+        unsafe { CGEventSourceFlagsState(HID_SYSTEM_STATE) }
+    }
+
     pub fn display_asleep() -> bool {
         unsafe { CGDisplayIsAsleep(CGMainDisplayID()) != 0 }
     }
@@ -774,6 +800,10 @@ mod platform {
     pub fn post_scroll(_vertical: Posted, _horizontal: Posted, _phase: Phase) {}
 
     pub fn post_gesture(_gesture: Gesture) {}
+
+    pub fn modifier_flags() -> u64 {
+        0
+    }
 
     pub fn has_permission(_prompt: bool) -> bool {
         false

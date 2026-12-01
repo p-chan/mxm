@@ -254,6 +254,7 @@ Both wheels post continuous scroll events (`CGEventCreateScrollWheelEvent2` in p
 - Pixels (fields 96/97): the fraction of a pixel carries over to the next event, and the integer part (toward zero) is posted. No event is posted while it is 0. A thumb wheel gesture starts with no fraction.
 - Lines (fields 11/12) and fixed-point lines (93/94): the posted pixels and the wheel movement in inches add up per axis (reset when the direction changes). When an event moves 0.02 inch or more, or the movement adds up to more than 0.06 inch, the lines are the added pixels / 10 (truncated, at least ±1; the fixed-point value is rounded × 65536) and both sums start over; otherwise 0. In ratchet mode the main wheel movement counts in whole notches.
 - Scroll phase (99) is 0 for the main wheel (see above for the thumb wheel). Momentum phase (123) and field 137 (`NSEvent.isDirectionInvertedFromDevice`) are 0.
+- While Shift is held, Options+ posts the main wheel on the horizontal axis (fields 12, 94, 97) with the sign reversed, still as continuous events, and the event flags carry Shift. macOS swaps the axes on Shift by itself only for line scroll events, not for continuous ones. mxm does the same as Options+.
 
 ## MX Master 3S
 
