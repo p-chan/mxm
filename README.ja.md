@@ -145,7 +145,7 @@ mxm daemon                  # 常駐して、接続のたびに設定ファイ�
 
 ### ソフトウェアスクロール（macOS）
 
-`mxm daemon` は Logi Options+ と同じように、ホイールを HID++ に divert して、スクロールのイベントを自分で送ります。加速のしかたも Options+ と同じです（[PROTOCOL.md](PROTOCOL.md#software-scrolling-of-logi-options-macos) を参照）。設定の意味も Options+ と同じです。
+`mxm daemon` は Logi Options+ と同じように、ホイールを HID++ に divert して、スクロールのイベントを自分で送ります。加速のしかたも Options+ と同じです（[PROTOCOL.ja.md](PROTOCOL.ja.md#logi-options-のソフトウェアスクロールmacos) を参照）。設定の意味も Options+ と同じです。
 
 - `wheel.speed`：「スクロール速度」。`0`〜`100`（既定は `50`）。速く回したときの加速の強さを決めます。ゆっくり回したときの距離は変わりません。
 - `wheel.smooth`：「スムーズスクロール」（既定は `true`）。`false` にすると、ホイールを 1 ノッチ単位（低解像度）で扱います。`mxm daemon` では `hires` の代わりにこの値を使います。
