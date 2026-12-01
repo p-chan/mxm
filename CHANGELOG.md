@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.6.4](https://github.com/p-chan/mxm/compare/v0.6.3...v0.6.4)
+
+### Fixed
+
+- scroll horizontally with Shift held down like Options+ ([#36](https://github.com/p-chan/mxm/pull/36))
+
 ## [v0.6.3](https://github.com/p-chan/mxm/compare/v0.6.2...v0.6.3)
 
 ### Fixed
