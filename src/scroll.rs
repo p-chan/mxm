@@ -3,7 +3,7 @@
 //!
 //! The steps and constants below were matched to recordings of Options+ (the HID++ input and the
 //! scroll events it posted, on an MX Master 4 over Bluetooth); see PROTOCOL.md. Posting events
-//! needs the Accessibility permission.
+//! needs the Accessibility permission (System & App Protection Override since macOS 27.3).
 
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::thread;

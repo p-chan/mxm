@@ -87,7 +87,7 @@ struct Daemon<'a> {
     last_apply: HashMap<Slot, Instant>,
     scroller: Option<Scroller>,
     scrolling: HashMap<Slot, Scrolling>,
-    /// Devices waiting for the Accessibility permission to start software scrolling
+    /// Devices waiting for the permission to post events to start software scrolling
     scroll_pending: HashSet<Slot>,
     /// The current reader of each watched interface; events of replaced readers are ignored
     readers: HashMap<CString, Reader>,
@@ -204,13 +204,13 @@ impl Daemon<'_> {
         }
         if !self.scrolling.is_empty() && !scroll::has_permission(false) {
             // Posting no longer works; a diverted wheel would not scroll at all
-            log("Accessibility permission lost; giving the wheels back to the OS");
+            log("Permission to post scroll events lost; giving the wheels back to the OS");
             let slots: Vec<Slot> = self.scrolling.keys().cloned().collect();
             self.stop_scrolling();
             self.scroll_pending.extend(slots);
         }
         if !self.scroll_pending.is_empty() && scroll::has_permission(false) {
-            log("Accessibility permission granted");
+            log("Permission to post scroll events granted");
             // A slot leaves the list once applying reaches the scrolling setup, so a failed
             // attempt is retried on the next scan
             for (path, index) in self.scroll_pending.clone() {
@@ -497,7 +497,7 @@ impl Daemon<'_> {
             if !scroll::has_permission(true) {
                 self.scroll_pending.insert(slot.clone());
                 anyhow::bail!(
-                    "software scrolling needs the Accessibility permission: allow {} in System Settings > Privacy & Security > Accessibility",
+                    "software scrolling needs permission to post scroll events: allow {} in System Settings > Privacy & Security > System & App Protection Override (Accessibility on macOS 26 and earlier)",
                     std::env::current_exe()?.display()
                 );
             }
