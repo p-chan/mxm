@@ -296,7 +296,8 @@ mod platform {
         writeln!(out, "For software scrolling, allow it in")?;
         writeln!(
             out,
-            "System Settings > Privacy & Security > Accessibility as well."
+            "System Settings > Privacy & Security > {} as well.",
+            crate::scroll::permission_pane()
         )?;
         writeln!(
             out,
