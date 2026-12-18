@@ -425,16 +425,6 @@ pub struct Posted {
     pub fixed: i32,
 }
 
-impl Posted {
-    fn reversed(self) -> Self {
-        Self {
-            pixels: -self.pixels,
-            lines: -self.lines,
-            fixed: -self.fixed,
-        }
-    }
-}
-
 /// Turns the movement of one axis into event values, carrying fractions of a pixel forward
 #[derive(Debug, Default)]
 struct Injector {
@@ -544,13 +534,13 @@ impl Animator {
     }
 
     // Posted events scroll opposite to the reported movement, as with Options+; the direction is
-    // set on the device (`invert`). While Shift is held, the main wheel scrolls horizontally and
-    // reversed, as with Options+ (macOS does this itself only for line scroll events, not for the
-    // continuous ones posted here)
+    // set on the device (`invert`). While Shift is held, the main wheel scrolls horizontally with
+    // the same sign, as with Options+ (macOS swaps the axes itself only for line scroll events, not
+    // for the continuous ones posted here)
     fn post_vertical(&mut self, m: Motion) {
         if let Some(p) = self.vertical.push(-m.pixels, m.inches, m.begin) {
             if platform::modifier_flags() & FLAG_SHIFT != 0 {
-                platform::post_scroll(Posted::default(), p.reversed(), Phase::None);
+                platform::post_scroll(Posted::default(), p, Phase::None);
             } else {
                 platform::post_scroll(p, Posted::default(), Phase::None);
             }
