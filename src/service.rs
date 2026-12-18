@@ -296,9 +296,9 @@ mod platform {
         writeln!(out, "For software scrolling, allow it in")?;
         writeln!(
             out,
-            "System Settings > Privacy & Security > System & App Protection Override as well"
+            "System Settings > Privacy & Security > {} as well.",
+            crate::scroll::permission_pane()
         )?;
-        writeln!(out, "(Accessibility on macOS 26 and earlier).")?;
         writeln!(
             out,
             "After updating mxm, run `mxm service update` to update the daemon."

@@ -497,8 +497,9 @@ impl Daemon<'_> {
             if !scroll::has_permission(true) {
                 self.scroll_pending.insert(slot.clone());
                 anyhow::bail!(
-                    "software scrolling needs permission to post scroll events: allow {} in System Settings > Privacy & Security > System & App Protection Override (Accessibility on macOS 26 and earlier)",
-                    std::env::current_exe()?.display()
+                    "software scrolling needs permission to post scroll events: allow {} in System Settings > Privacy & Security > {}",
+                    std::env::current_exe()?.display(),
+                    scroll::permission_pane()
                 );
             }
             let mut s = Scrolling {

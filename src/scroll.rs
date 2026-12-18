@@ -585,6 +585,27 @@ pub fn has_permission(prompt: bool) -> bool {
     platform::has_permission(prompt)
 }
 
+/// Where System Settings has the permission to post events on this version of macOS
+pub fn permission_pane() -> &'static str {
+    pane_name(platform::os_version().as_deref())
+}
+
+/// macOS 27.0 and 27.3 renamed Accessibility. Since 27.3 another pane has that name, which lists
+/// only assistive apps. An unknown version gets the newest name
+fn pane_name(os_version: Option<&str>) -> &'static str {
+    let mut parts = os_version
+        .unwrap_or_default()
+        .split('.')
+        .map(|p| p.parse::<u32>().ok());
+    let major = parts.next().flatten();
+    let minor = parts.next().flatten().unwrap_or(0);
+    match major {
+        Some(..=26) => "Accessibility",
+        Some(27) if minor < 3 => "Device Control and Data Access",
+        _ => "System & App Protection Override",
+    }
+}
+
 pub const SUPPORTED: bool = platform::SUPPORTED;
 
 /// Whether the main display is asleep (also while the Mac is going to sleep)
@@ -760,6 +781,26 @@ mod platform {
         unsafe { CGEventSourceFlagsState(HID_SYSTEM_STATE) }
     }
 
+    /// Version of macOS, e.g. `27.3`
+    pub fn os_version() -> Option<String> {
+        let mut buf = [0u8; 32];
+        let mut len = buf.len();
+        let result = unsafe {
+            libc::sysctlbyname(
+                c"kern.osproductversion".as_ptr(),
+                buf.as_mut_ptr().cast(),
+                &mut len,
+                std::ptr::null_mut(),
+                0,
+            )
+        };
+        if result != 0 {
+            return None;
+        }
+        let version = std::ffi::CStr::from_bytes_until_nul(&buf).ok()?;
+        Some(version.to_str().ok()?.to_owned())
+    }
+
     pub fn display_asleep() -> bool {
         unsafe { CGDisplayIsAsleep(CGMainDisplayID()) != 0 }
     }
@@ -799,6 +840,10 @@ mod platform {
         false
     }
 
+    pub fn os_version() -> Option<String> {
+        None
+    }
+
     pub fn display_asleep() -> bool {
         false
     }
@@ -821,6 +866,28 @@ mod tests {
 
     fn ms(t0: Instant, ms: u64) -> Instant {
         t0 + Duration::from_millis(ms)
+    }
+
+    #[test]
+    fn permission_pane_follows_the_macos_version() {
+        assert_eq!(pane_name(Some("15.7.2")), "Accessibility");
+        assert_eq!(pane_name(Some("26.5")), "Accessibility");
+        assert_eq!(pane_name(Some("27")), "Device Control and Data Access");
+        assert_eq!(pane_name(Some("27.2.1")), "Device Control and Data Access");
+        for v in [Some("27.3"), Some("27.10"), Some("28.0"), Some("?"), None] {
+            assert_eq!(pane_name(v), "System & App Protection Override");
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn os_version_matches_sw_vers() {
+        let out = std::process::Command::new("sw_vers")
+            .arg("-productVersion")
+            .output()
+            .unwrap();
+        let expected = String::from_utf8(out.stdout).unwrap();
+        assert_eq!(platform::os_version().as_deref(), Some(expected.trim()));
     }
 
     #[test]
