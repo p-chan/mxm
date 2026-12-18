@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.6.6](https://github.com/p-chan/mxm/compare/v0.6.5...v0.6.6)
+
+### Fixed
+
+- name the permission pane by macOS version ([#41](https://github.com/p-chan/mxm/pull/41))
+
 ## [v0.6.5](https://github.com/p-chan/mxm/compare/v0.6.4...v0.6.5)
 
 ### Fixed
