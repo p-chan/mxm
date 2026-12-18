@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.6.5](https://github.com/p-chan/mxm/compare/v0.6.4...v0.6.5)
+
+### Fixed
+
+- keep the sign of Shift + main wheel scrolling like Options+ ([#39](https://github.com/p-chan/mxm/pull/39))
+
+### Other
+
+- translate the software scrolling notes into Japanese ([#38](https://github.com/p-chan/mxm/pull/38))
+
 ## [v0.6.4](https://github.com/p-chan/mxm/compare/v0.6.3...v0.6.4)
 
 ### Fixed
